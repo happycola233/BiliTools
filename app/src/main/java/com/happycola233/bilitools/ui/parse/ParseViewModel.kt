@@ -27,6 +27,7 @@ import com.happycola233.bilitools.data.DownloadRepository
 import com.happycola233.bilitools.data.DownloadQualityMode
 import com.happycola233.bilitools.data.ExtrasRepository
 import com.happycola233.bilitools.data.MediaRepository
+import com.happycola233.bilitools.data.ExpiredShortLinkException
 import com.happycola233.bilitools.data.InvalidMediaInputException
 import com.happycola233.bilitools.data.OpusException
 import com.happycola233.bilitools.data.OpusFailure
@@ -3617,6 +3618,7 @@ class ParseViewModel(
 
     private fun mapError(err: Throwable): String {
         return when (err) {
+            is ExpiredShortLinkException -> strings.get(R.string.parse_error_short_link_expired)
             is InvalidMediaInputException -> strings.get(R.string.parse_error_invalid_input)
             is OpusException -> when (err.failure) {
                 OpusFailure.InvalidReference -> strings.get(R.string.parse_error_invalid_input)

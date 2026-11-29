@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Log masuk untuk lebih banyak pilihan muat turun dan kualiti yang lebih tinggi</string>
     <string name="parse_error_empty_input">Sila masukkan atau tampal pautan dahulu</string>
     <string name="parse_error_invalid_input">Masukkan pautan yang sah atau pengecam AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">Pautan pendek ini telah tamat tempoh. Salin semula pautan kongsi</string>
     <string name="parse_error_failed">Penghuraian gagal, sila cuba sebentar lagi.</string>
     <string name="parse_stream_format">Format strim</string>
     <string name="parse_stream_format_hint_prefix">Kekalkan format lalai DASH melainkan anda memerlukan format lain.</string>

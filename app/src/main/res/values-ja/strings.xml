@@ -117,6 +117,7 @@
     <string name="parse_login_limited">ログインすると、より多くの高画質ダウンロードオプションを利用できます</string>
     <string name="parse_error_empty_input">まずリンクを入力または貼り付けてください</string>
     <string name="parse_error_invalid_input">有効なリンクまたは AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID 識別子を入力してください</string>
+    <string name="parse_error_short_link_expired">この短縮リンクは無効になっています。共有リンクをもう一度コピーしてください</string>
     <string name="parse_error_failed">解析に失敗しました。しばらくしてからもう一度お試しください。</string>
     <string name="parse_stream_format">ストリームフォーマット</string>
     <string name="parse_stream_format_hint_prefix">特に必要がなければ、デフォルトの DASH フォーマットのままにすることをおすすめします。</string>

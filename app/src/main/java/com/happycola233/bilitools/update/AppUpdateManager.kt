@@ -39,6 +39,7 @@ class AppUpdateManager(context: Context) {
             )
             putExtra(UpdateDownloadService.EXTRA_APK_FILE_NAME, asset.name)
             putExtra(UpdateDownloadService.EXTRA_APK_SIZE_BYTES, asset.sizeBytes)
+            putExtra(UpdateDownloadService.EXTRA_APK_SHA256, asset.sha256)
         }
 
         return runCatching {

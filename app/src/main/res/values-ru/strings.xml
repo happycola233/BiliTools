@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Войдите в систему, чтобы получить больше возможностей загрузки и более высокое качество.</string>
     <string name="parse_error_empty_input">Сначала введите или вставьте ссылку</string>
     <string name="parse_error_invalid_input">Введите действительную ссылку или идентификатор AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID.</string>
+    <string name="parse_error_short_link_expired">Эта короткая ссылка больше не действует. Скопируйте ссылку из меню «Поделиться» ещё раз.</string>
     <string name="parse_error_failed">Не удалось выполнить разбор. Повторите попытку позже.</string>
     <string name="parse_stream_format">Формат потока</string>
     <string name="parse_stream_format_hint_prefix">Сохраняйте формат по умолчанию DASH, если вам не нужен другой формат.</string>

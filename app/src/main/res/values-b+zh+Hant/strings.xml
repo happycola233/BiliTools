@@ -117,6 +117,7 @@
     <string name="parse_login_limited">登入可解鎖更多更高畫質的下載參數</string>
     <string name="parse_error_empty_input">請先輸入或貼上連結</string>
     <string name="parse_error_invalid_input">無法識別，請輸入連結或 AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID 號</string>
+    <string name="parse_error_short_link_expired">短連結已失效，請重新複製分享連結</string>
     <string name="parse_error_failed">解析失敗，請稍後重試</string>
     <string name="parse_stream_format">流媒體格式</string>
     <string name="parse_stream_format_hint_prefix">如無特殊需求，建議保持預設的 DASH 格式。</string>

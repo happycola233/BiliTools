@@ -31,36 +31,52 @@ class GitHubRoutePlannerTest {
     }
 
     @Test
-    fun releaseAssetCandidates_keepRemainingOrderForLargeAssets() {
-        val routes = GitHubRoutePlanner.releaseAssetCandidates(
-            url = "https://github.com/happycola233/BiliTools/releases/download/v1.5/app-release.apk",
-            assetSizeBytes = GitHubRoutePlanner.LARGE_ASSET_THRESHOLD_BYTES,
-        ).map { it.routeId }
+    fun releaseAssetCandidates_preferOssThenMirrors() {
+        val asset = "https://github.com/happycola233/BiliTools/releases/download/v4.0/BiliTools-v4.0-arm64-v8a.apk"
 
         assertEquals(
             listOf(
-                GitHubRoutePlanner.ROUTE_GH_PROXY,
-                GitHubRoutePlanner.ROUTE_GHPROXY_NET,
-                GitHubRoutePlanner.ROUTE_GITHUB,
+                GitHubResolvedRoute(
+                    GitHubRoutePlanner.ROUTE_OSS,
+                    "https://files.happycola.top/bilitools/BiliTools-v4.0-arm64-v8a.apk",
+                ),
+                GitHubResolvedRoute(GitHubRoutePlanner.ROUTE_GH_PROXY, "https://gh-proxy.com/$asset"),
+                GitHubResolvedRoute(GitHubRoutePlanner.ROUTE_GITHUB, asset),
+                GitHubResolvedRoute(GitHubRoutePlanner.ROUTE_GHPROXY_NET, "https://ghproxy.net/$asset"),
             ),
-            routes,
+            GitHubRoutePlanner.releaseAssetCandidates(url = "https://gh-proxy.com/$asset"),
         )
     }
 
     @Test
     fun releaseAssetCandidates_demoteRecentlyFailedRoute() {
         val routes = GitHubRoutePlanner.releaseAssetCandidates(
-            url = "https://github.com/happycola233/BiliTools/releases/download/v1.5/app-release.apk",
-            assetSizeBytes = 30L * 1024L * 1024L,
-            preferredRouteId = GitHubRoutePlanner.ROUTE_GH_PROXY,
-            failedRouteIds = setOf(GitHubRoutePlanner.ROUTE_GH_PROXY),
+            url = "https://github.com/happycola233/BiliTools/releases/download/v4.0/BiliTools-v4.0-arm64-v8a.apk",
+            failedRouteIds = setOf(GitHubRoutePlanner.ROUTE_OSS),
         ).map { it.routeId }
 
         assertEquals(
             listOf(
-                GitHubRoutePlanner.ROUTE_GHPROXY_NET,
-                GitHubRoutePlanner.ROUTE_GITHUB,
                 GitHubRoutePlanner.ROUTE_GH_PROXY,
+                GitHubRoutePlanner.ROUTE_GITHUB,
+                GitHubRoutePlanner.ROUTE_GHPROXY_NET,
+                GitHubRoutePlanner.ROUTE_OSS,
+            ),
+            routes,
+        )
+    }
+
+    @Test
+    fun releaseAssetCandidates_useOssOnlyForThisRepositoryReleases() {
+        val routes = GitHubRoutePlanner.releaseAssetCandidates(
+            url = "https://github.com/someone/other/releases/download/v1.0/BiliTools-v1.0-arm64-v8a.apk",
+        ).map { it.routeId }
+
+        assertEquals(
+            listOf(
+                GitHubRoutePlanner.ROUTE_GH_PROXY,
+                GitHubRoutePlanner.ROUTE_GITHUB,
+                GitHubRoutePlanner.ROUTE_GHPROXY_NET,
             ),
             routes,
         )

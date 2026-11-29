@@ -4,7 +4,11 @@ import com.happycola233.bilitools.data.model.MediaType
 import com.happycola233.bilitools.data.model.ParsedInput
 import okhttp3.HttpUrl
 
-class InvalidMediaInputException : IllegalArgumentException("Invalid input")
+open class InvalidMediaInputException(message: String = "Invalid input") :
+    IllegalArgumentException(message)
+
+/** 短链已失效或短码不存在；仍属于输入问题，但需要提示用户重新复制分享链接。 */
+class ExpiredShortLinkException : InvalidMediaInputException("Short link expired")
 
 internal object MediaInputClassifier {
     fun parseDirectId(raw: String): ParsedInput? {

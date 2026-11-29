@@ -90,9 +90,9 @@ body:
     attributes:
       label: 相关链接或编号 / Link or ID
       description: |
-        解析、下载或下载文件相关的问题请务必填写，并确认该内容在 B 站 App 或网页中能正常播放。可填写完整链接、b23.tv 短链，或 BV、av、ep、ss、md、au、cv、UID 等编号，多个请换行。
+        解析、下载或下载文件相关的问题请务必填写，并确认该内容在 B 站 App 或网页中能正常播放。可填写完整链接、b23.tv / bili2233.cn 等短链，或 BV、av、ep、ss、md、au、cv、UID 等编号，多个请换行。
 
-        Required for parsing or downloading issues. A full link, b23.tv short link, or an ID such as BV / ep / ss / au / cv.
+        Required for parsing or downloading issues. A full link, short link (b23.tv / bili2233.cn), or an ID such as BV / ep / ss / au / cv.
       placeholder: https://www.bilibili.com/video/BV1xx411c7mD
 
   - type: dropdown

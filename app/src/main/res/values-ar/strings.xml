@@ -117,6 +117,7 @@
     <string name="parse_login_limited">قم بتسجيل الدخول للحصول على مزيد من خيارات التنزيل وجودة أعلى</string>
     <string name="parse_error_empty_input">الرجاء إدخال الرابط أو لصقه أولاً</string>
     <string name="parse_error_invalid_input">أدخل رابطًا صالحًا أو معرف AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">انتهت صلاحية هذا الرابط المختصر. انسخ رابط المشاركة مرة أخرى</string>
     <string name="parse_error_failed">فشل التحليل، يرجى المحاولة مرة أخرى لاحقًا.</string>
     <string name="parse_stream_format">تنسيق الدفق</string>
     <string name="parse_stream_format_hint_prefix">احتفظ بالتنسيق الافتراضي DASH إلا إذا كنت بحاجة إلى تنسيق آخر.</string>

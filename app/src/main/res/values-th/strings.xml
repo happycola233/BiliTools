@@ -117,6 +117,7 @@
     <string name="parse_login_limited">เข้าสู่ระบบเพื่อดูตัวเลือกการดาวน์โหลดเพิ่มเติมและคุณภาพที่สูงขึ้น</string>
     <string name="parse_error_empty_input">กรุณากรอกหรือวางลิงก์ก่อน</string>
     <string name="parse_error_invalid_input">ป้อนลิงก์ที่ถูกต้องหรือตัวระบุ AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">ลิงก์แบบสั้นนี้หมดอายุแล้ว โปรดคัดลอกลิงก์แชร์อีกครั้ง</string>
     <string name="parse_error_failed">การแยกวิเคราะห์ล้มเหลว โปรดลองอีกครั้งในภายหลัง</string>
     <string name="parse_stream_format">รูปแบบสตรีม</string>
     <string name="parse_stream_format_hint_prefix">คงรูปแบบ DASH เริ่มต้นไว้ เว้นแต่ว่าคุณต้องการรูปแบบอื่น</string>

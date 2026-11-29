@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.drop
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 
 class UpdateDownloadService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -173,10 +174,7 @@ class UpdateDownloadService : Service() {
         targetFile: File,
     ) {
         val gitHubRouteManager = applicationContext.appContainer.gitHubRouteManager
-        val routes = gitHubRouteManager.releaseAssetCandidates(
-            url = request.downloadUrl,
-            assetSizeBytes = request.assetSizeBytes,
-        )
+        val routes = gitHubRouteManager.releaseAssetCandidates(request.downloadUrl)
         var lastError: Throwable? = null
 
         for (route in routes) {
@@ -234,6 +232,7 @@ class UpdateDownloadService : Service() {
                 val body = response.body
                 val totalBytes = body.contentLength().takeIf { it > 0L } ?: request.assetSizeBytes
 
+                val sha256 = MessageDigest.getInstance("SHA-256")
                 body.byteStream().buffered().use { input ->
                     targetFile.outputStream().buffered().use { output ->
                         val headerBuffer = ByteArray(APK_SIGNATURE_PROBE_BYTES)
@@ -243,6 +242,7 @@ class UpdateDownloadService : Service() {
                         }
                         if (headerRead > 0) {
                             output.write(headerBuffer, 0, headerRead)
+                            sha256.update(headerBuffer, 0, headerRead)
                         }
 
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -254,6 +254,7 @@ class UpdateDownloadService : Service() {
                             val readCount = input.read(buffer)
                             if (readCount < 0) break
                             output.write(buffer, 0, readCount)
+                            sha256.update(buffer, 0, readCount)
                             downloadedBytes += readCount
 
                             val now = SystemClock.elapsedRealtime()
@@ -272,11 +273,36 @@ class UpdateDownloadService : Service() {
                             downloadedBytes = downloadedBytes,
                             totalBytes = totalBytes,
                         )
+                        verifyDownloadedPackage(
+                            request = request,
+                            downloadedBytes = downloadedBytes,
+                            actualSha256 = sha256.digest().toHexString(),
+                        )
                     }
                 }
             }
         } finally {
             activeCall = null
+        }
+    }
+
+    /**
+     * 按 GitHub 记录的大小与 SHA-256 核对下载结果。镜像缓存了旧文件或自有存储尚未同步时，
+     * 抛出异常让调用方换下一条线路，避免把不完整或不对应的安装包交给系统安装器。
+     */
+    private fun verifyDownloadedPackage(
+        request: UpdateDownloadRequest,
+        downloadedBytes: Long,
+        actualSha256: String,
+    ) {
+        if (request.assetSizeBytes > 0L && downloadedBytes != request.assetSizeBytes) {
+            throw IOException(
+                "APK size mismatch, expected=${request.assetSizeBytes}, actual=$downloadedBytes",
+            )
+        }
+        val expectedSha256 = request.sha256 ?: return
+        if (actualSha256 != expectedSha256) {
+            throw IOException("APK SHA-256 mismatch, expected=$expectedSha256, actual=$actualSha256")
         }
     }
 
@@ -336,6 +362,7 @@ class UpdateDownloadService : Service() {
             downloadUrl = downloadUrl,
             assetFileName = assetFileName,
             assetSizeBytes = getLongExtra(EXTRA_APK_SIZE_BYTES, -1L),
+            sha256 = getStringExtra(EXTRA_APK_SHA256),
         )
     }
 
@@ -347,6 +374,7 @@ class UpdateDownloadService : Service() {
         val downloadUrl: String,
         val assetFileName: String,
         val assetSizeBytes: Long,
+        val sha256: String?,
     ) {
         val displayVersion: String
             get() = tagName.ifBlank {
@@ -367,6 +395,7 @@ class UpdateDownloadService : Service() {
         const val EXTRA_APK_DOWNLOAD_URL = "extra_apk_download_url"
         const val EXTRA_APK_FILE_NAME = "extra_apk_file_name"
         const val EXTRA_APK_SIZE_BYTES = "extra_apk_size_bytes"
+        const val EXTRA_APK_SHA256 = "extra_apk_sha256"
 
         @Volatile
         var isDownloading: Boolean = false

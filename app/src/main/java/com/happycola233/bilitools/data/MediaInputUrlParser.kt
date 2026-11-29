@@ -44,7 +44,9 @@ internal object MediaInputUrlParser {
      */
     private val BILI_URL_WITHOUT_SCHEME_REGEX = Regex(
         "(?<![A-Za-z0-9._:/-])" +
-            "(?:(?:[A-Za-z0-9-]+\\.)*bilibili\\.com|b23\\.tv)" +
+            "(?:(?:[A-Za-z0-9-]+\\.)*bilibili\\.com|" +
+            BILI_SHORT_LINK_HOSTS.joinToString("|") { Regex.escape(it) } +
+            ")" +
             "/[A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]+",
         RegexOption.IGNORE_CASE,
     )
@@ -52,5 +54,19 @@ internal object MediaInputUrlParser {
         Regex("^[A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]+")
 }
 
+/**
+ * B 站官方 App 声明处理的短链域名。分享接口按设备灰度下发其中之一，
+ * 同一短码在这些域名下跳转到同一内容，因此全部识别，避免切换域名后无法解析。
+ */
+private val BILI_SHORT_LINK_HOSTS = setOf(
+    "b23.tv",
+    "bili2233.cn",
+    "bili22.cn",
+    "bili23.cn",
+    "bili33.cn",
+)
+
+internal fun HttpUrl.isBiliShortLinkHost(): Boolean = host in BILI_SHORT_LINK_HOSTS
+
 internal fun HttpUrl.isBiliMediaHost(): Boolean =
-    host == "bilibili.com" || host.endsWith(".bilibili.com") || host == "b23.tv"
+    host == "bilibili.com" || host.endsWith(".bilibili.com") || isBiliShortLinkHost()

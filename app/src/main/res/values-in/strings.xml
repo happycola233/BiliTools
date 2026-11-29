@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Masuk untuk opsi pengunduhan lainnya dan kualitas lebih tinggi</string>
     <string name="parse_error_empty_input">Silakan masukkan atau tempel tautannya terlebih dahulu</string>
     <string name="parse_error_invalid_input">Masukkan tautan yang valid atau pengenal AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">Tautan pendek ini sudah kedaluwarsa. Salin ulang tautan berbagi</string>
     <string name="parse_error_failed">Penguraian gagal, coba lagi nanti.</string>
     <string name="parse_stream_format">Format aliran</string>
     <string name="parse_stream_format_hint_prefix">Pertahankan format DASH default kecuali Anda memerlukan format lain.</string>

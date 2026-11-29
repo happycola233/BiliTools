@@ -82,6 +82,7 @@ class UpdateApkAssetSelectorTest {
             name = name,
             downloadUrl = "https://example.com/$name",
             sizeBytes = 1L,
+            sha256 = null,
         )
     }
 }

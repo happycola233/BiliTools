@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Đăng nhập để có thêm lựa chọn tải về và chất lượng cao hơn</string>
     <string name="parse_error_empty_input">Vui lòng nhập hoặc dán liên kết trước</string>
     <string name="parse_error_invalid_input">Nhập liên kết hợp lệ hoặc mã định danh AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">Liên kết rút gọn này đã hết hạn. Hãy sao chép lại liên kết chia sẻ</string>
     <string name="parse_error_failed">Phân tích không thành công, vui lòng thử lại sau.</string>
     <string name="parse_stream_format">Định dạng luồng</string>
     <string name="parse_stream_format_hint_prefix">Giữ định dạng DASH mặc định trừ khi bạn cần định dạng khác.</string>

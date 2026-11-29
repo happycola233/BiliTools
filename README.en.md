@@ -95,7 +95,7 @@ You can also paste a link or enter an AV, BV, or other identifier in BiliTools, 
 
 | Supported input | Content |
 |---|---|
-| Content links from `bilibili.com` / `m.bilibili.com` / `space.bilibili.com`, or `b23.tv` short links, including links embedded in shared text | Automatically detects the content types below |
+| Content links from `bilibili.com` / `m.bilibili.com` / `space.bilibili.com`, or official short links such as `b23.tv` / `bili2233.cn`, including links embedded in shared text | Automatically detects the content types below |
 | `BV…` / `av…` | Uploaded videos, including videos with multiple parts and collaborative uploads |
 | `ep…` / `ss…` / `md…` | Anime, films, and TV series; `cheese` links are automatically recognized as courses |
 | `au…` / `am…` | Audio tracks and playlists |
@@ -192,7 +192,7 @@ The BiliTools interface is available in 13 languages. Switch between them in **S
 - **Download**: Set the default resolution and audio quality (highest / lowest / fixed) and video codec. Adjust the maximum number of simultaneous downloads (1–5) and the save location. Configure file metadata, danmaku conversion to ASS, audio conversion to MP3, video conversion to MP4, confirmation before downloading over mobile data, and gallery visibility.
 - **Naming**: Set **top-level folder, item folder, and file name** templates separately for **videos, shows and courses, music, and posts**. Set a top-level folder template for **lists**. Choose whether to create a top-level folder (Automatic / On / Off), overwrite existing names or append a number, remove extra separators, and number single-part videos.
 - **Appearance**: Follow the system theme or choose light or dark mode. Use dynamic colors or one of thirteen built-in color schemes. Enable a pure black theme, switch the liquid glass bottom bar and panels independently, and adjust the bottom bar width.
-- **About**: View the app version and check for updates. Updates select the right APK for your device from GitHub Releases, with mirror support for faster downloads. Generate a local diagnostic report, preview it, then share or save it. Report problems directly from failed downloads or after an unexpected exit. Diagnostic logs record app activity and errors to help investigate problems. They are kept for up to 7 days (3 MB maximum), with credentials, IP addresses and your account UID removed before storage. Nothing is uploaded automatically. Clear diagnostic logs, and view open-source licenses and the disclaimer.
+- **About**: View the app version and check for updates. Updates select the right APK for your device and download it from a fast server in China first, switching to GitHub or mirrors when needed and verifying the file hash. Generate a local diagnostic report, preview it, then share or save it. Report problems directly from failed downloads or after an unexpected exit. Diagnostic logs record app activity and errors to help investigate problems. They are kept for up to 7 days (3 MB maximum), with credentials, IP addresses and your account UID removed before storage. Nothing is uploaded automatically. Clear diagnostic logs, and view open-source licenses and the disclaimer.
 
 <a id="naming-templates"></a>
 

@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Inicie sesión para obtener más opciones de descarga y mayor calidad</string>
     <string name="parse_error_empty_input">Ingrese o pegue un enlace primero</string>
     <string name="parse_error_invalid_input">Ingrese un enlace válido o un identificador AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID</string>
+    <string name="parse_error_short_link_expired">Este enlace corto ha caducado. Vuelva a copiar el enlace para compartir</string>
     <string name="parse_error_failed">El análisis falló, inténtelo de nuevo más tarde.</string>
     <string name="parse_stream_format">Formato de transmisión</string>
     <string name="parse_stream_format_hint_prefix">Mantenga el formato DASH predeterminado a menos que necesite otro formato.</string>

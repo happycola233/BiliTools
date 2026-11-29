@@ -42,6 +42,8 @@ data class ReleaseAssetInfo(
     val name: String,
     val downloadUrl: String,
     val sizeBytes: Long,
+    /** GitHub 为资产计算的 SHA-256（小写十六进制），用于核对各线路下载的文件；早期上传的资产没有。 */
+    val sha256: String?,
 )
 
 sealed interface UpdateCheckResult {
@@ -157,6 +159,7 @@ class UpdateRepository(
                                 name = assetName,
                                 downloadUrl = gitHubRouteManager.normalizeGitHubUrl(downloadUrl),
                                 sizeBytes = asset.size ?: -1L,
+                                sha256 = parseSha256Digest(asset.digest),
                             )
                         }
                     val releaseVersionName = normalizeVersion(tagName)
@@ -239,6 +242,16 @@ class UpdateRepository(
         private const val TAG = "UpdateRepository"
         private const val LATEST_RELEASE_API =
             "https://api.github.com/repos/happycola233/BiliTools/releases/latest"
+        private const val SHA256_DIGEST_PREFIX = "sha256:"
+        private val SHA256_HEX_REGEX = Regex("^[0-9a-f]{64}$")
+
+        /** GitHub 资产的 `digest` 形如 `sha256:<十六进制>`；缺失或格式不符时不做哈希校验。 */
+        internal fun parseSha256Digest(digest: String?): String? {
+            val normalized = digest?.trim()?.lowercase() ?: return null
+            if (!normalized.startsWith(SHA256_DIGEST_PREFIX)) return null
+            return normalized.removePrefix(SHA256_DIGEST_PREFIX)
+                .takeIf(SHA256_HEX_REGEX::matches)
+        }
     }
 }
 
@@ -255,4 +268,5 @@ private data class GitHubReleaseAssetResponse(
     @Json(name = "name") val name: String?,
     @Json(name = "browser_download_url") val browserDownloadUrl: String?,
     @Json(name = "size") val size: Long?,
+    @Json(name = "digest") val digest: String?,
 )

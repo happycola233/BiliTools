@@ -62,8 +62,12 @@ class MediaRepository(
             throw InvalidMediaInputException()
         }
 
-        if (url.host == "b23.tv") {
+        if (url.isBiliShortLinkHost()) {
             val resolved = httpClient.resolveUrl(url)
+            // 短码失效或不存在时短链服务直接返回错误 JSON 而不跳转，最终地址仍是短链本身。
+            if (resolved.toHttpUrl().isBiliShortLinkHost()) {
+                throw ExpiredShortLinkException()
+            }
             return parseInput(resolved, allowRaw)
         }
 

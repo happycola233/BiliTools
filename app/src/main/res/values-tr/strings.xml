@@ -117,6 +117,7 @@
     <string name="parse_login_limited">Daha fazla indirme seçeneği ve daha yüksek kalite için oturum açın</string>
     <string name="parse_error_empty_input">Lütfen önce bağlantıyı girin veya yapıştırın</string>
     <string name="parse_error_invalid_input">Geçerli bir bağlantı veya AV/BV/SS/EP/AU/AM/SID/FID/CV/RL/UID tanımlayıcı girin</string>
+    <string name="parse_error_short_link_expired">Bu kısa bağlantının süresi dolmuş. Paylaşım bağlantısını yeniden kopyalayın</string>
     <string name="parse_error_failed">Ayrıştırma başarısız oldu, lütfen daha sonra tekrar deneyin.</string>
     <string name="parse_stream_format">Akış formatı</string>
     <string name="parse_stream_format_hint_prefix">Başka bir formata ihtiyaç duymadığınız sürece varsayılan DASH formatını koruyun.</string>
