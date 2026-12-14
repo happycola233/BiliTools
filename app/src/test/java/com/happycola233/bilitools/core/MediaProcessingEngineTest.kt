@@ -116,6 +116,7 @@ class MediaProcessingEngineTest {
 
         assertTrue(args.containsAll(listOf("-strict", "unofficial")))
         assertTrue(args.containsAll(listOf("-movflags", "+faststart")))
+        assertTrue(args.contains("-shortest"))
     }
 
     @Test
@@ -143,6 +144,8 @@ class MediaProcessingEngineTest {
 
         assertFalse(args.contains("-strict"))
         assertFalse(args.contains("-movflags"))
+        // ffmpeg-kit 的 FFmpeg 6.0 命令行在 Matroska 中使用 -shortest 会截断视频轨。
+        assertFalse(args.contains("-shortest"))
     }
 
     @Test

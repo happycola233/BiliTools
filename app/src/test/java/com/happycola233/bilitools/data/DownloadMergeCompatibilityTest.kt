@@ -192,8 +192,8 @@ class DownloadMergeCompatibilityTest {
     }
 
     private fun assertPacketsCopied(source: List<String>, output: List<String>) {
-        // 合并沿用 -shortest，可能裁掉超出较短流的尾包；保留下来的包必须逐包一致。
-        assertEquals(source.take(output.size), output)
+        // MKV 合并不裁剪任何一条轨道：两条流的每个压缩包都必须原样保留。
+        assertEquals(source, output)
     }
 
     private suspend fun <T> invokeTaskOperation(name: String): T = suspendCoroutineUninterceptedOrReturn { continuation ->
