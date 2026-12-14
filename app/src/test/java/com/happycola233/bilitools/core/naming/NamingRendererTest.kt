@@ -126,6 +126,67 @@ class NamingRendererTest {
         )
     }
 
+    @Test
+    fun `shortens an overlong title and keeps ids and dates intact`() {
+        val context = NamingContext(
+            title = "很长的视频标题".repeat(20),
+            upper = "作者",
+            upperId = "123456789",
+            pubTimeEpochSeconds = 1_637_584_447L,
+            p = "1",
+            bvid = "BV1xx411c7mD",
+        )
+        val name = NamingRenderer.renderComponent(
+            "{upper}(B站UID{upperid})[{pubtime}]{title}-{p}({bvid})",
+            context,
+        )
+
+        assertTrue(name.utf8Size() <= NamingRenderer.MAX_COMPONENT_BYTES)
+        assertTrue(name.startsWith("作者(B站UID123456789)["))
+        assertTrue(name.contains("]很长的视频标题"))
+        assertTrue(name.endsWith("…-1(BV1xx411c7mD)"))
+        // 扩展名、字幕语言代码与临时文件的任务号、后缀加上后仍在 255 字节以内。
+        val subtitle = NamingRenderer.appendExtension(name, "zh-Hans.srt")
+        assertTrue("-1000000001-${subtitle.substringBeforeLast('.')}-video.processing.flac".utf8Size() <= 255)
+    }
+
+    @Test
+    fun `shortens the longest variable first`() {
+        val context = NamingContext(work = "稿".repeat(80), title = "分P标题")
+        val name = NamingRenderer.renderComponent("{work} - {title}", context)
+
+        assertTrue(name.utf8Size() <= NamingRenderer.MAX_COMPONENT_BYTES)
+        assertTrue(name.endsWith("稿… - 分P标题"))
+    }
+
+    @Test
+    fun `never splits an emoji sequence when shortening`() {
+        val family = "👨‍👩‍👧‍👦"
+        val name = NamingRenderer.renderComponent("{title}", NamingContext(title = family.repeat(20)))
+
+        assertTrue(name.utf8Size() <= NamingRenderer.MAX_COMPONENT_BYTES)
+        val kept = name.removeSuffix("…")
+        assertTrue(kept.isNotEmpty())
+        assertEquals(family.repeat(kept.length / family.length), kept)
+    }
+
+    @Test
+    fun `cuts the end when fixed template text alone is too long`() {
+        val literal = "固定文字".repeat(30)
+        val name = NamingRenderer.renderComponent("$literal{title}", NamingContext(title = "标题"))
+
+        assertTrue(name.utf8Size() <= NamingRenderer.MAX_COMPONENT_BYTES)
+        assertTrue(literal.startsWith(name))
+    }
+
+    @Test
+    fun `leaves names within the limit unchanged`() {
+        val title = "标".repeat(NamingRenderer.MAX_COMPONENT_BYTES / 3)
+        assertEquals(title, NamingRenderer.renderComponent("{title}", NamingContext(title = title)))
+    }
+
+    private fun String.utf8Size(): Int = toByteArray(Charsets.UTF_8).size
+
     private companion object {
         const val FILE_TEMPLATE = "{taskType} - {?(P{p}) }{title}{? - {res}}"
     }

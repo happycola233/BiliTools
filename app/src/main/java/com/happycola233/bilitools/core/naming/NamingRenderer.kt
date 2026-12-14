@@ -1,5 +1,6 @@
 package com.happycola233.bilitools.core.naming
 
+import java.text.BreakIterator
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -34,6 +35,29 @@ data class NamingPreviewSegment(
  * 这样 `{?(P{p}) }` 在非分 P 资源上不会留下孤零零的 `(P)`。
  */
 object NamingRenderer {
+    /**
+     * 单个文件夹名、文件名主体（不含扩展名）渲染结果的 UTF-8 字节上限。
+     * Android 文件系统的单段名称最多 255 字节；其余约 55 字节留给扩展名、字幕语言代码、
+     * 图片序号、重名编号，以及下载临时文件附加的任务号与 `-video.part` 等后缀。
+     */
+    const val MAX_COMPONENT_BYTES = 200
+
+    /** 名称超长时可缩短的自由文本变量；编号、日期、清晰度等短而关键的部分始终完整保留。 */
+    private val shortenableTokens = setOf(
+        NamingToken.Title,
+        NamingToken.Work,
+        NamingToken.Collection,
+        NamingToken.Section,
+        NamingToken.Ep,
+        NamingToken.Upper,
+        NamingToken.Artist,
+    )
+
+    /** 被缩短的变量至少保留的字节数（含省略号），避免标题被削得无法辨认。 */
+    private const val MIN_SHORTENED_VALUE_BYTES = 24
+    private const val ELLIPSIS = "…"
+    private val ellipsisBytes = ELLIPSIS.utf8Size()
+
     private val trailingDotsRegex = Regex("\\.+$")
 
     // 变量缺失时，模板里相邻的 “ - ” 会拼成 “ -  - ”；至少两段连接符才收成一段。
@@ -47,20 +71,40 @@ object NamingRenderer {
 
     fun render(template: String, context: NamingContext): String {
         if (template.isBlank()) return ""
-        return buildString {
-            parse(template).forEach { node -> append(renderNode(node, context)) }
-        }
+        return parse(template).joinToString("") { node -> renderNode(node, context, emptyMap()) }
     }
 
+    /**
+     * 渲染一个路径分量，结果不超过 [MAX_COMPONENT_BYTES]。超长时每轮把当前最长的自由文本变量
+     * 截短并补上省略号，直到放得下；模板里的固定文字或编号本身就已超长时，才从末尾截断。
+     */
     fun renderComponent(
         template: String,
         context: NamingContext,
         cleanSeparators: Boolean = true,
     ): String {
-        return normalizeComponent(
-            raw = render(template, context),
+        val nodes = parse(template)
+        val candidates = nodes.variableTokens().filter { it in shortenableTokens }
+        val shortened = mutableMapOf<NamingToken, String>()
+        fun renderShortened() = normalizeComponent(
+            raw = nodes.joinToString("") { node -> renderNode(node, context, shortened) },
             cleanSeparators = cleanSeparators,
         )
+        var rendered = renderShortened()
+        while (rendered.utf8Size() > MAX_COMPONENT_BYTES) {
+            val (token, value) = candidates
+                .mapNotNull { token -> (shortened[token] ?: valueFor(token, context, null))?.let { token to it } }
+                .filter { (_, value) -> value.utf8Size() > MIN_SHORTENED_VALUE_BYTES }
+                .maxByOrNull { (_, value) -> value.utf8Size() }
+                ?: break
+            // 新值至少比旧值短出超出的字节数；每轮严格变短，降到下限后不再参与，循环必然结束。
+            val overflow = rendered.utf8Size() - MAX_COMPONENT_BYTES
+            val keptBytes = maxOf(value.utf8Size() - overflow, MIN_SHORTENED_VALUE_BYTES) - ellipsisBytes
+            shortened[token] = truncateUtf8(value.removeSuffix(ELLIPSIS), keptBytes).trimEnd() + ELLIPSIS
+            rendered = renderShortened()
+        }
+        if (rendered.utf8Size() <= MAX_COMPONENT_BYTES) return rendered
+        return sanitizeComponent(truncateUtf8(rendered, MAX_COMPONENT_BYTES))
     }
 
     fun normalizeComponent(raw: String, cleanSeparators: Boolean = true): String {
@@ -125,11 +169,17 @@ object NamingRenderer {
         }
     }
 
-    private fun renderNode(node: NamingNode, context: NamingContext): String {
+    /** [shortened] 是为控制长度而截短过的变量取值，优先于上下文中的原值。 */
+    private fun renderNode(
+        node: NamingNode,
+        context: NamingContext,
+        shortened: Map<NamingToken, String>,
+    ): String {
         return when (node) {
             is NamingNode.Literal -> node.text
-            is NamingNode.Variable -> {
-                if (node.token == null) node.raw else valueFor(node.token, context, node.pattern).orEmpty()
+            is NamingNode.Variable -> when (node.token) {
+                null -> node.raw
+                else -> shortened[node.token] ?: valueFor(node.token, context, node.pattern).orEmpty()
             }
 
             is NamingNode.Optional -> {
@@ -137,10 +187,36 @@ object NamingRenderer {
                     child is NamingNode.Variable &&
                         (child.token == null || valueFor(child.token, context, child.pattern) == null)
                 }
-                if (missing) "" else node.children.joinToString("") { renderNode(it, context) }
+                if (missing) "" else node.children.joinToString("") { renderNode(it, context, shortened) }
             }
         }
     }
+
+    private fun List<NamingNode>.variableTokens(): Set<NamingToken> = flatMapTo(linkedSetOf()) { node ->
+        when (node) {
+            is NamingNode.Literal -> emptyList()
+            is NamingNode.Variable -> listOfNotNull(node.token)
+            is NamingNode.Optional -> node.children.variableTokens()
+        }
+    }
+
+    /** 按 UTF-8 字节截断，只在字形簇边界断开，不会拆散 emoji 组合或带附加符号的字符。 */
+    private fun truncateUtf8(text: String, maxBytes: Int): String {
+        if (text.utf8Size() <= maxBytes) return text
+        val boundaries = BreakIterator.getCharacterInstance(Locale.ROOT).apply { setText(text) }
+        var end = 0
+        var bytes = 0
+        var next = boundaries.next()
+        while (next != BreakIterator.DONE) {
+            bytes += text.substring(end, next).utf8Size()
+            if (bytes > maxBytes) break
+            end = next
+            next = boundaries.next()
+        }
+        return text.substring(0, end)
+    }
+
+    private fun String.utf8Size(): Int = toByteArray(Charsets.UTF_8).size
 
     private fun parse(template: String): List<NamingNode> {
         val nodes = mutableListOf<NamingNode>()

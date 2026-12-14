@@ -214,6 +214,8 @@ Naming templates support more than thirty variables and optional sections. The d
 
 If any variable inside `{? … }` is empty, the entire optional section is omitted, including its parentheses, spaces, and separators.
 
+When a folder or file name would exceed 200 bytes (about 66 Chinese characters), longer text such as the title, work name, or uploader is shortened automatically and ends with `…`. Identifiers, dates, and the file extension stay intact, so downloads do not fail because of the system's file name length limit.
+
 </details>
 
 <a id="interface-design"></a>
