@@ -116,7 +116,6 @@ class MediaProcessingEngineTest {
 
         assertTrue(args.containsAll(listOf("-strict", "unofficial")))
         assertTrue(args.containsAll(listOf("-movflags", "+faststart")))
-        assertTrue(args.contains("-shortest"))
     }
 
     @Test
@@ -144,8 +143,22 @@ class MediaProcessingEngineTest {
 
         assertFalse(args.contains("-strict"))
         assertFalse(args.contains("-movflags"))
-        // ffmpeg-kit 的 FFmpeg 6.0 命令行在 Matroska 中使用 -shortest 会截断视频轨。
-        assertFalse(args.contains("-shortest"))
+    }
+
+    @Test
+    fun buildMergeArguments_neverTrimsToTheShorterTrack() {
+        // ffmpeg-kit 的 FFmpeg 6.0 命令行使用 -shortest 可能提前截断视频轨，任何容器都不能加回。
+        for (container in listOf("mp4", "mkv")) {
+            for (transcodeAudioToAac in listOf(false, true)) {
+                val args = MediaProcessingEngine.buildMergeArguments(
+                    videoFile = File("video.m4s"),
+                    audioFile = File("audio.m4s"),
+                    outputFile = File("output.$container"),
+                    transcodeAudioToAac = transcodeAudioToAac,
+                )
+                assertFalse("$container transcode=$transcodeAudioToAac", args.contains("-shortest"))
+            }
+        }
     }
 
     @Test

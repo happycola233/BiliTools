@@ -103,6 +103,11 @@ object MediaProcessingEngine {
         if (outputFormat == "mp4") Mp4DolbyConfiguration.preserve(inputFile, outputFile)
     }
 
+    /**
+     * 两条轨道都完整保留，不加 -shortest 裁齐：ffmpeg-kit 内置的命令行是 FFmpeg 6.0，
+     * 封装器写文件头时一旦改动轨道时间基（MKV 必改，MP4 在时间刻度低于 10000 时会改），
+     * 它的 -shortest 就会误判结束时间、提前截断视频轨。该缺陷在上游 6.1 修复。
+     */
     internal fun buildMergeArguments(
         videoFile: File,
         audioFile: File,
@@ -130,10 +135,6 @@ object MediaProcessingEngine {
             listOf("-c", "copy")
         }
         if (outputFile.extension.equals("mp4", ignoreCase = true)) {
-            // ffmpeg-kit 内置的命令行仍是 FFmpeg 6.0：-shortest 的同步队列沿用初始化时登记的各轨时间基，
-            // Matroska 写文件头时却把各轨改成 1/1000，视频轨会被提前截断（上游 6.1 已修复）。
-            // B 站 DASH 轨道的时间基在 MP4 中保持不变，-shortest 只用于 MP4；MKV 完整保留两条轨道。
-            args += "-shortest"
             // Preserve Dolby Vision dvcC/dvvC boxes when remuxing into MP4.
             args += listOf("-strict", "unofficial")
             args += listOf("-movflags", "+faststart")
