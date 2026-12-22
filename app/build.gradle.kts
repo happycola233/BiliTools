@@ -18,8 +18,8 @@ plugins {
     alias(libs.plugins.aboutlibraries.android)
 }
 
-val appReleaseVersionCode = 19
-val appReleaseVersionName = "4.1"
+val appReleaseVersionCode = 20
+val appReleaseVersionName = "4.2"
 val releaseAbiSplits = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
 // 发布签名由 CI（.github/workflows/release.yml）通过环境变量注入；
